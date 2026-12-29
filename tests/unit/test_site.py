@@ -48,3 +48,16 @@ class SiteTests(TestCase):
         command = "uv run --frozen python examples/demo.py --output demo-history"
         assert command in (SITE / "index.html").read_text()
         assert command in (ROOT / "examples/README.md").read_text()
+
+    def test_social_image_alt_text(self):
+        page = Page()
+        meta = {
+            attrs.get("property") or attrs.get("name"): attrs.get("content", "")
+            for tag, attrs in page.tags
+            if tag == "meta"
+        }
+        og_alt = meta.get("og:image:alt", "")
+        twitter_alt = meta.get("twitter:image:alt", "")
+        assert og_alt.strip(), "og:image:alt must be present and nonempty"
+        assert twitter_alt.strip(), "twitter:image:alt must be present and nonempty"
+        assert og_alt == twitter_alt, "og:image:alt and twitter:image:alt must match"
